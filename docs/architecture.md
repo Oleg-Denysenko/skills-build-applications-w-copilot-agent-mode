@@ -37,6 +37,13 @@ Record your plan here before editing code.
 - Team management approach:
 - Leaderboard approach:
 - Workout suggestions approach:
+- Presentation tier decision: Keep React routes and components focused on presentation/state, use the shared API client for `/api` requests, and reuse one capability component pattern for loading, empty, data, and accessible error states.
+- Logic tier decision: Keep Express routes thin and put input validation, reference checks, points computation, aggregation, ranking, and workout matching in `octofitService.ts`.
+- Data tier decision: Define required Mongoose fields, default team members to an empty array, and preserve seeded application data through idempotent upserts.
+- Activity tracking approach: Validate input shape and ObjectIds before querying; reject malformed input with `400`, nonexistent user/team references with a deliberate `4xx`, compute positive points and `occurredAt`, and store the submitted user, team, type, and minutes.
+- Team management approach: Reject a team without a name with `400`; preserve submitted name, mascot, and members, with members defaulting to `[]`.
+- Leaderboard approach: Aggregate activity points by team, sort highest total first, and assign 1-based ranks with `teamName`, `totalPoints`, and `rank`.
+- Workout suggestions approach: Match the requested email to a seeded user; use the user's goal or recent activity pattern to select the first workout, include a reason, and return a deliberate `404` for an unknown email.
 
 ## Test plan
 
@@ -47,3 +54,9 @@ Record the commands you run and what each failure means.
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+
+- Data-tier failure meaning: Required Mongoose fields or defaults are incomplete, seed fixtures are not representative/idempotent, or seeded links/retained sentinel data violate the data contract.
+- API failure meaning: Route behavior is incomplete, service validation/status handling is wrong, activity/team creation is still stubbed, leaderboard aggregation/ranking is missing, or workout matching/unknown-user handling is incorrect.
+- Frontend failure meaning: Capability components still show the pending implementation, API data is not rendered, loading/empty/error states are absent, or workout requests do not target the specific user email.
+- Backend build failure meaning: Backend TypeScript types or service/route implementation do not compile.
+- Frontend build failure meaning: Frontend TypeScript types or Vite production build do not compile.
