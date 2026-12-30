@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { getJson } from '../api/client.js';
 
 type Props = {
   title: string;
   description: string;
-  path: string;
+  load: () => Promise<Record<string, unknown>>;
   responseKey: string;
   emptyText: string;
 };
@@ -22,7 +21,7 @@ function formatValue(value: unknown): string {
   return String(value);
 }
 
-export function CapabilityCard({ title, description, path, responseKey, emptyText }: Props) {
+export function CapabilityCard({ title, description, load, responseKey, emptyText }: Props) {
   const [items, setItems] = useState<ApiItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -33,7 +32,7 @@ export function CapabilityCard({ title, description, path, responseKey, emptyTex
     setError('');
     setItems([]);
 
-    getJson<Record<string, unknown>>(path)
+    load()
       .then((response) => {
         const values = response[responseKey];
         if (!Array.isArray(values) || !values.every(isApiItem)) throw new Error('Unexpected API response');
@@ -49,7 +48,7 @@ export function CapabilityCard({ title, description, path, responseKey, emptyTex
     return () => {
       active = false;
     };
-  }, [path, responseKey]);
+  }, [load, responseKey]);
 
   return <section className="card h-100"><div className="card-body"><h2 className="h4">{title}</h2><p>{description}</p>
     {loading && <p role="status">Loading {title.toLowerCase()}...</p>}
