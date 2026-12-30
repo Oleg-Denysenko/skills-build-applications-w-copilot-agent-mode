@@ -1,4 +1,8 @@
 import { CapabilityCard } from './CapabilityCard.js';
+
+const seededUserEmail = 'mona@example.com';
+
 export default function Workouts() {
-  return <CapabilityCard title="Workout suggestions" description="Recommend workouts from activity patterns." />;
+  const path = `/api/workouts/suggestions/${encodeURIComponent(seededUserEmail)}`;
+  return <CapabilityCard title="Workout suggestions" description="Recommend workouts from activity patterns." path={path} responseKey="suggestions" emptyText="No workout suggestions yet." />;
 }
