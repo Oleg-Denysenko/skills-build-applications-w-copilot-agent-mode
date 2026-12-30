@@ -29,12 +29,15 @@ export async function createActivity(input: unknown) {
   if (typeof minutes !== 'number' || !Number.isFinite(minutes) || minutes <= 0) {
     throw httpError('minutes must be a positive number', 400);
   }
-  const [userExists, teamExists] = await Promise.all([
-    User.exists({ _id: user }),
+  const [userRecord, teamExists] = await Promise.all([
+    User.findById(user).select('team').lean(),
     Team.exists({ _id: team }),
   ]);
-  if (!userExists) throw httpError('User not found', 404);
+  if (!userRecord) throw httpError('User not found', 404);
   if (!teamExists) throw httpError('Team not found', 404);
+  if (!userRecord.team || userRecord.team.toString() !== team.toString()) {
+    throw httpError('User does not belong to team', 400);
+  }
   return Activity.create({
     user,
     team,
